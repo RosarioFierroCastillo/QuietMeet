@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meet Noise Reducer</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        width: 288px;
+        margin: 0;
+        padding: 16px;
+        background: #ffffff;
+        color: #111827;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .badge--active {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge--bypass {
+        background: #f3f4f6;
+        color: #4b5563;
+      }
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .control-label {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        inset: 0;
+        background: #d1d5db;
+        border-radius: 999px;
+        transition: background-color 0.15s ease;
+      }
+      .slider::before {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        top: 3px;
+        background: #ffffff;
+        border-radius: 50%;
+        transition: transform 0.15s ease;
+      }
+      .switch input:checked + .slider {
+        background: #16a34a;
+      }
+      .switch input:checked + .slider::before {
+        transform: translateX(16px);
+      }
+      .section-title {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7280;
+        margin: 12px 0 6px 0;
+      }
+      .engine-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .engine-btn {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 8px;
+        background: #ffffff;
+        cursor: pointer;
+        text-align: left;
+      }
+      .engine-btn--selected {
+        border-color: #16a34a;
+        background: #f0fdf4;
+      }
+      .engine-name {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #111827;
+      }
+      .engine-meta {
+        display: block;
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .license-box {
+        margin-top: 12px;
+        padding: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #f9fafb;
+      }
+      .license-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .license-input-row {
+        display: flex;
+        gap: 6px;
+      }
+      .license-input {
+        flex: 1;
+        min-width: 0;
+        font-size: 11px;
+        padding: 6px 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+      }
+      .btn {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .btn--primary {
+        background: #111827;
+        color: #ffffff;
+      }
+      .btn--sim {
+        width: 100%;
+        margin-top: 6px;
+        background: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+      }
+      .btn--ghost {
+        width: 100%;
+        margin-top: 6px;
+        background: #ffffff;
+        color: #4b5563;
+        border-color: #d1d5db;
+      }
+      .error-text {
+        font-size: 11px;
+        color: #dc2626;
+        margin-top: 6px;
+      }
+      .status {
+        font-size: 12px;
+        color: #4b5563;
+        margin-top: 10px;
+      }
+      .footer {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #f3f4f6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1 class="title">Meet Noise Reducer</h1>
+      <span id="status-badge" class="badge badge--bypass">...</span>
+    </div>
+
+    <label class="control-row" for="toggle-enabled">
+      <span class="control-label">Noise Reduction</span>
+      <span class="switch">
+        <input id="toggle-enabled" type="checkbox" />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <div class="section-title">Noise Engine</div>
+    <div class="engine-group">
+      <button id="btn-engine-rnnoise" type="button" class="engine-btn">
+        <span class="engine-name">RNNoise</span>
+        <span class="engine-meta">Free · Ultra-light</span>
+      </button>
+      <button id="btn-engine-df3" type="button" class="engine-btn">
+        <span id="df3-title" class="engine-name">DeepFilterNet 3</span>
+        <span id="df3-meta" class="engine-meta">Pro · Locked</span>
+      </button>
+    </div>
+
+    <div class="license-box">
+      <div class="license-header">
+        <span id="tier-label">Plan: Free</span>
+        <span id="tier-key" class="engine-meta"></span>
+      </div>
+      <div id="unlock-controls">
+        <div class="license-input-row">
+          <input
+            id="license-input"
+            class="license-input"
+            type="text"
+            placeholder="PRO-TEST-2026"
+          />
+          <button id="btn-activate" type="button" class="btn btn--primary">Unlock</button>
+        </div>
+        <button id="btn-sim-pay" type="button" class="btn btn--sim">
+          Simulate Pro Checkout (Test)
+        </button>
+      </div>
+      <button id="btn-deactivate" type="button" class="btn btn--ghost" hidden>
+        Switch Back to Free Plan (Test)
+      </button>
+      <div id="license-error" class="error-text" hidden></div>
+    </div>
+
+    <div id="status-text" class="status">Loading...</div>
+    <div class="footer">100% local WASM processing on Google Meet. Auto-suspends outside calls.</div>
+    <script type="module" src="/src/popup/index.ts"></script>
+  </body>
+</html>
