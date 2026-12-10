@@ -24,10 +24,10 @@
 - [x] Verificación final: `npm run package` (build + zip), `npm run lint` (0 errores) y `npm test` (1/1 test pasando).
 - [x] Auditoría `cws-policy-auditor`: **APROBADO** (listo para Chrome Web Store).
 
-### Fase 5 — Motor Dual (Free RNNoise / Pro DeepFilterNet 3) + Simulación de Licencia (Completada)
-- [x] Integración local de `@lofcz/deepfilternet-web` (`public/df_bg.wasm` + `public/df-worklet.js`, licencia `MIT OR Apache-2.0`).
-- [x] Conmutación en vivo entre `rnnoise` y `deepfilternet3` en `AudioPipelineManager` sin cortar la llamada.
-- [x] Servicio `src/licensing/license-service.ts` con validación simulada (`PRO-TEST-2026`) y gating Free/Pro en `src/background/index.ts`.
-- [x] Popup UI actualizado con selector de motor, desbloqueo simulado de prueba y revocación a Free.
+### Fase 5 — Modelo Único DeepFilterNet 3 + Prueba de 7 Días (Completada)
+- [x] Eliminación completa de RNNoise (`@jitsi/rnnoise-wasm`, `rnnoise.wasm`, `noise-processor.ts`, `rnnoise-wasm.ts`).
+- [x] `AudioPipelineManager` simplificado exclusivamente a **DeepFilterNet 3** (`df_bg.wasm` + `df-worklet.js`, licencia `MIT OR Apache-2.0`).
+- [x] Modelo de prueba de 7 días (`src/licensing/license-service.ts`): `trial` (7 días, intensidad `10–60 dB`) -> `free` (expirado, intensidad topada en `10 dB`) -> `pro` (`PRO-TEST-2026`, intensidad libre).
+- [x] Popup UI actualizado con días restantes, aviso de mejora a Pro al intentar mover el deslizante expirado y botones de prueba (`Simular Prueba Expirada`, `Simular Pago Pro`, `Reiniciar Prueba 7 Días`).
 - [x] Verificación: `npm run package`, `npm run lint` (0 errores) y `npm test` (3/3 tests pasando).
-- [x] Auditoría `cws-policy-auditor`: **APROBADO** (recursos DeepFilterNet3 empaquetados localmente, sin código remoto).
+- [x] Auditoría `cws-policy-auditor`: **APROBADO** (`manifest.json` MV3, sin código remoto, permisos mínimos).

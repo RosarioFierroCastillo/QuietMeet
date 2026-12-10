@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Meet Noise Reducer",
+  "name": "QuietMeet",
   "version": "0.1.0",
-  "description": "Local real-time microphone noise reduction for Google Meet.",
+  "description": "Local real-time DeepFilterNet 3 microphone noise reduction for Google Meet.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
@@ -16,7 +16,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Meet Noise Reducer",
+    "default_title": "QuietMeet",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",
@@ -39,7 +39,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["noise-processor.js", "rnnoise.wasm", "df-worklet.js", "df_bg.wasm"],
+      "resources": ["df-worklet.js", "df_bg.wasm"],
       "matches": ["https://meet.google.com/*"]
     }
   ]

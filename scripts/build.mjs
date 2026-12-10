@@ -28,8 +28,7 @@ await build({
 
 const classicEntries = [
   { name: 'contentMain', fileName: 'content-main.js', entry: 'src/content/main.ts' },
-  { name: 'contentIsolated', fileName: 'content-isolated.js', entry: 'src/content/isolated.ts' },
-  { name: 'noiseProcessor', fileName: 'noise-processor.js', entry: 'src/audio/noise-processor.ts' }
+  { name: 'contentIsolated', fileName: 'content-isolated.js', entry: 'src/content/isolated.ts' }
 ];
 
 for (const item of classicEntries) {

@@ -27,7 +27,7 @@ Extensión de Chrome (Manifest V3) de bajo consumo y cero fricción con antiviru
 | **Fase 2** | Pipeline de Audio (WASM) | `AudioWorklet` + RNNoise WASM + *bypass* + auto-apagado | Completada | Aprobada |
 | **Fase 3** | Intercepción Meet y Popup | `getUserMedia` wrapper (`world: "MAIN"`), mensajería, Popup UI y `storage` | Completada | Aprobada |
 | **Fase 4** | QA y Empaquetado | Tests, iconos, privacidad, verificación final y `.zip` CWS | Completada | Aprobada |
-| **Fase 5** | Motor Dual + Licencia Simulada | Interruptor Free (`RNNoise`) / Pro (`DeepFilterNet 3`) y flujo de desbloqueo | Completada | Aprobada |
+| **Fase 5** | DeepFilterNet 3 + Prueba 7 Días | Modelo único DeepFilterNet 3, prueba de 7 días, tope `10 dB` en Gratis y desbloqueo Pro | Completada | Aprobada |
 
 ## Checklist Continuo de Políticas (Chrome Web Store)
 - [x] `manifest_version: 3`

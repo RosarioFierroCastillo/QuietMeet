@@ -1,24 +1,42 @@
-import { SIMULATED_TEST_KEY } from '../licensing/license-service';
-import type { ExtensionSettings, NoiseEngine, RuntimeMessage, SettingsResponse } from '../shared/types';
+import { getTrialDaysRemaining, SIMULATED_TEST_KEY } from '../licensing/license-service';
+import {
+  MIN_ATTENUATION_DB,
+  type ExtensionSettings,
+  type RuntimeMessage,
+  type SettingsResponse
+} from '../shared/types';
 
 const toggleEl = document.getElementById('toggle-enabled') as HTMLInputElement | null;
 const statusEl = document.getElementById('status-text');
 const badgeEl = document.getElementById('status-badge');
-const btnRnnoise = document.getElementById('btn-engine-rnnoise') as HTMLButtonElement | null;
-const btnDf3 = document.getElementById('btn-engine-df3') as HTMLButtonElement | null;
-const df3MetaEl = document.getElementById('df3-meta');
+const intensityBoxEl = document.getElementById('intensity-box');
+const intensitySliderEl = document.getElementById('intensity-slider') as HTMLInputElement | null;
+const intensityLabelEl = document.getElementById('intensity-label');
+const upgradeNoticeEl = document.getElementById('upgrade-notice');
 const tierLabelEl = document.getElementById('tier-label');
-const tierKeyEl = document.getElementById('tier-key');
+const tierMetaEl = document.getElementById('tier-meta');
 const unlockControlsEl = document.getElementById('unlock-controls');
 const licenseInputEl = document.getElementById('license-input') as HTMLInputElement | null;
 const btnActivate = document.getElementById('btn-activate') as HTMLButtonElement | null;
 const btnSimPay = document.getElementById('btn-sim-pay') as HTMLButtonElement | null;
-const btnDeactivate = document.getElementById('btn-deactivate') as HTMLButtonElement | null;
+const btnExpireTrial = document.getElementById('btn-expire-trial') as HTMLButtonElement | null;
+const btnResetTrial = document.getElementById('btn-reset-trial') as HTMLButtonElement | null;
 const licenseErrorEl = document.getElementById('license-error');
 
 let currentSettings: ExtensionSettings | null = null;
+let intensityDebounceId: number | null = null;
 
-function showError(message: string | undefined): void {
+function formatIntensityLabel(db: number): string {
+  if (db <= 18) {
+    return `Natural (${db} dB)`;
+  }
+  if (db <= 32) {
+    return `Balanceado (${db} dB)`;
+  }
+  return `Fuerte (${db} dB)`;
+}
+
+function showLicenseError(message: string | undefined): void {
   if (!licenseErrorEl) {
     return;
   }
@@ -31,9 +49,17 @@ function showError(message: string | undefined): void {
   licenseErrorEl.textContent = message;
 }
 
+function showUpgradeNotice(visible: boolean): void {
+  if (upgradeNoticeEl) {
+    upgradeNoticeEl.hidden = !visible;
+  }
+}
+
 function renderState(settings: ExtensionSettings, error?: string): void {
   currentSettings = settings;
-  const isPro = settings.license.tier === 'pro';
+  const tier = settings.license.tier;
+  const isFreeExpired = tier === 'free';
+  const isPro = tier === 'pro';
 
   if (toggleEl) {
     toggleEl.checked = settings.enabled;
@@ -43,32 +69,52 @@ function renderState(settings: ExtensionSettings, error?: string): void {
     badgeEl.className = settings.enabled ? 'badge badge--active' : 'badge badge--bypass';
   }
   if (statusEl) {
-    const engineLabel = settings.engine === 'deepfilternet3' ? 'DeepFilterNet 3' : 'RNNoise';
     statusEl.textContent = settings.enabled
-      ? `Active: filtering with ${engineLabel}.`
-      : 'Bypassed: using original microphone audio.';
+      ? `Activo: DeepFilterNet 3 (${settings.attenuationDb} dB).`
+      : 'Desactivado: usando micrófono original.';
   }
 
-  btnRnnoise?.classList.toggle('engine-btn--selected', settings.engine === 'rnnoise');
-  btnDf3?.classList.toggle('engine-btn--selected', settings.engine === 'deepfilternet3');
+  intensityBoxEl?.classList.toggle('intensity-box--locked', isFreeExpired);
 
-  if (df3MetaEl) {
-    df3MetaEl.textContent = isPro ? 'Pro · Unlocked' : 'Pro · Locked';
+  const displayedDb = isFreeExpired ? MIN_ATTENUATION_DB : settings.attenuationDb;
+  if (intensitySliderEl) {
+    intensitySliderEl.value = String(displayedDb);
   }
-  if (tierLabelEl) {
-    tierLabelEl.textContent = isPro ? 'Plan: Pro (Active)' : 'Plan: Free';
+  if (intensityLabelEl) {
+    intensityLabelEl.textContent = isFreeExpired
+      ? `Mínimo fijo (${MIN_ATTENUATION_DB} dB)`
+      : formatIntensityLabel(displayedDb);
   }
-  if (tierKeyEl) {
-    tierKeyEl.textContent = isPro && settings.license.licenseKey ? settings.license.licenseKey : '';
+
+  if (!isFreeExpired) {
+    showUpgradeNotice(false);
   }
+
+  if (tierLabelEl && tierMetaEl) {
+    if (isPro) {
+      tierLabelEl.textContent = 'Plan: Pro (Activo)';
+      tierMetaEl.textContent = settings.license.licenseKey ?? '';
+    } else if (tier === 'trial') {
+      const days = getTrialDaysRemaining(settings.license);
+      tierLabelEl.textContent = 'Prueba gratis';
+      tierMetaEl.textContent = `${days} ${days === 1 ? 'día restante' : 'días restantes'}`;
+    } else {
+      tierLabelEl.textContent = 'Plan: Gratis (Prueba finalizada)';
+      tierMetaEl.textContent = `Tope ${MIN_ATTENUATION_DB} dB`;
+    }
+  }
+
   if (unlockControlsEl) {
     unlockControlsEl.hidden = isPro;
   }
-  if (btnDeactivate) {
-    btnDeactivate.hidden = !isPro;
+  if (btnExpireTrial) {
+    btnExpireTrial.hidden = isFreeExpired;
+  }
+  if (btnResetTrial) {
+    btnResetTrial.hidden = tier === 'trial';
   }
 
-  showError(error);
+  showLicenseError(error);
 }
 
 function sendAction(message: RuntimeMessage): void {
@@ -80,27 +126,30 @@ function sendAction(message: RuntimeMessage): void {
   });
 }
 
-function selectEngine(engine: NoiseEngine): void {
-  if (engine === 'deepfilternet3' && currentSettings?.license.tier !== 'pro') {
-    showError(`Unlock Pro to test DeepFilterNet 3 (key: ${SIMULATED_TEST_KEY}).`);
-    licenseInputEl?.focus();
-    return;
-  }
-  sendAction({ type: 'SET_ENGINE', engine });
-}
-
 sendAction({ type: 'GET_SETTINGS' });
 
 toggleEl?.addEventListener('change', () => {
   sendAction({ type: 'SET_ENABLED', enabled: toggleEl.checked });
 });
 
-btnRnnoise?.addEventListener('click', () => {
-  selectEngine('rnnoise');
-});
+intensitySliderEl?.addEventListener('input', () => {
+  if (currentSettings?.license.tier === 'free') {
+    intensitySliderEl.value = String(MIN_ATTENUATION_DB);
+    showUpgradeNotice(true);
+    return;
+  }
 
-btnDf3?.addEventListener('click', () => {
-  selectEngine('deepfilternet3');
+  const value = Number(intensitySliderEl.value);
+  if (intensityLabelEl) {
+    intensityLabelEl.textContent = formatIntensityLabel(value);
+  }
+  if (intensityDebounceId !== null) {
+    window.clearTimeout(intensityDebounceId);
+  }
+  intensityDebounceId = window.setTimeout(() => {
+    intensityDebounceId = null;
+    sendAction({ type: 'SET_ATTENUATION', attenuationDb: value });
+  }, 80);
 });
 
 btnActivate?.addEventListener('click', () => {
@@ -112,6 +161,10 @@ btnSimPay?.addEventListener('click', () => {
   sendAction({ type: 'ACTIVATE_LICENSE', licenseKey: SIMULATED_TEST_KEY });
 });
 
-btnDeactivate?.addEventListener('click', () => {
-  sendAction({ type: 'DEACTIVATE_LICENSE' });
+btnExpireTrial?.addEventListener('click', () => {
+  sendAction({ type: 'EXPIRE_TRIAL_TEST' });
+});
+
+btnResetTrial?.addEventListener('click', () => {
+  sendAction({ type: 'RESET_TRIAL_TEST' });
 });

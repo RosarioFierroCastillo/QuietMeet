@@ -1,14 +1,11 @@
 import { AudioPipelineManager } from '../audio/audio-pipeline';
-import type { NoiseEngine } from '../shared/types';
 
 export const MEET_NOISE_EVENT = 'meet-noise-reducer:config';
 
 export interface MainConfigMessage {
   source: 'meet-noise-reducer-isolated';
   enabled: boolean;
-  engine: NoiseEngine;
-  rnnoiseProcessorUrl: string;
-  rnnoiseWasmUrl: string;
+  attenuationDb: number;
   dfWorkletUrl: string;
   dfWasmUrl: string;
 }
@@ -21,9 +18,7 @@ function isMainConfigMessage(data: unknown): data is MainConfigMessage {
   return (
     candidate.source === 'meet-noise-reducer-isolated' &&
     typeof candidate.enabled === 'boolean' &&
-    (candidate.engine === 'rnnoise' || candidate.engine === 'deepfilternet3') &&
-    typeof candidate.rnnoiseProcessorUrl === 'string' &&
-    typeof candidate.rnnoiseWasmUrl === 'string' &&
+    typeof candidate.attenuationDb === 'number' &&
     typeof candidate.dfWorkletUrl === 'string' &&
     typeof candidate.dfWasmUrl === 'string'
   );
@@ -38,23 +33,17 @@ const configReadyPromise = new Promise<void>((resolve) => {
 function applyConfig(config: MainConfigMessage): void {
   if (!pipeline) {
     pipeline = new AudioPipelineManager({
-      rnnoiseProcessorUrl: config.rnnoiseProcessorUrl,
-      rnnoiseWasmUrl: config.rnnoiseWasmUrl,
       dfWorkletUrl: config.dfWorkletUrl,
       dfWasmUrl: config.dfWasmUrl,
       initialEnabled: config.enabled,
-      initialEngine: config.engine
+      initialAttenuationDb: config.attenuationDb
     });
   } else {
     pipeline.setEnabled(config.enabled);
-    void pipeline
-      .setEngine(config.engine)
-      .then(() => {
-        console.info(`[MeetNoiseReducer] Engine: ${config.engine}, enabled: ${config.enabled}`);
-      })
-      .catch((error: unknown) => {
-        console.error('[MeetNoiseReducer] Failed to switch engine:', error);
-      });
+    pipeline.setAttenuationDb(config.attenuationDb);
+    console.info(
+      `[QuietMeet] DeepFilterNet 3 enabled: ${config.enabled}, intensity: ${config.attenuationDb} dB`
+    );
   }
   resolveConfigReady?.();
   resolveConfigReady = null;
@@ -101,12 +90,10 @@ function installGetUserMediaHook(): void {
 
     try {
       const processedStream = await pipeline.processStream(rawStream);
-      console.info(
-        `[MeetNoiseReducer] Mic intercepted (engine: ${pipeline.getEngine()}, enabled: ${rawStream.getAudioTracks().length > 0})`
-      );
+      console.info('[QuietMeet] Mic intercepted (DeepFilterNet 3)');
       return processedStream;
     } catch (error: unknown) {
-      console.error('[MeetNoiseReducer] Failed to initialize audio pipeline, falling back:', error);
+      console.error('[QuietMeet] Failed to initialize audio pipeline, falling back:', error);
       return rawStream;
     }
   };
