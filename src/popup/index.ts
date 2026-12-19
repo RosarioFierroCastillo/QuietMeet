@@ -205,7 +205,7 @@ function buildSessionCard(session: TabSessionInfo, state: AudioRouteState): HTML
   releaseBtn.className = 'btn btn--sm btn--ghost';
   releaseBtn.style.width = 'auto';
   releaseBtn.style.marginTop = '0';
-  releaseBtn.textContent = 'Soltar';
+  releaseBtn.textContent = 'Quitar';
   releaseBtn.addEventListener('click', () => {
     sendAudioRouteAction({ type: 'RELEASE_TAB', tabId: session.tabId });
   });
@@ -228,8 +228,14 @@ function buildSessionCard(session: TabSessionInfo, state: AudioRouteState): HTML
 
   volSlider.addEventListener('input', () => {
     const pct = Number(volSlider.value);
+    const nextVolume = pct / 100;
     volVal.textContent = `${pct}%`;
-    sendAudioRouteAction({ type: 'SET_TAB_VOLUME', tabId: session.tabId, volume: pct / 100 });
+    session.volume = nextVolume;
+    chrome.runtime.sendMessage({
+      type: 'SET_TAB_VOLUME',
+      tabId: session.tabId,
+      volume: nextVolume
+    } satisfies RuntimeMessage);
   });
 
   volRow.append(volSlider, volVal);
