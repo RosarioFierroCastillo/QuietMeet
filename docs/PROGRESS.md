@@ -30,4 +30,11 @@
 - [x] Modelo de prueba de 7 días (`src/licensing/license-service.ts`): `trial` (7 días, intensidad `10–60 dB`) -> `free` (expirado, intensidad topada en `10 dB`) -> `pro` (`PRO-TEST-2026`, intensidad libre).
 - [x] Popup UI actualizado con días restantes, aviso de mejora a Pro al intentar mover el deslizante expirado y botones de prueba (`Simular Prueba Expirada`, `Simular Pago Pro`, `Reiniciar Prueba 7 Días`).
 - [x] Verificación: `npm run package`, `npm run lint` (0 errores) y `npm test` (3/3 tests pasando).
-- [x] Auditoría `cws-policy-auditor`: **APROBADO** (`manifest.json` MV3, sin código remoto, permisos mínimos).
+### Fase 6 — Suite Unificada: QuietMeet + AudioRoute (`feat/audioroute-suite`) (Completada)
+- [x] Rama alterna `feat/audioroute-suite` creada sin modificar `main`.
+- [x] `public/manifest.json` actualizado con `activeTab`, `tabCapture`, `offscreen` y `offscreen.html` en `scripts/build.mjs`.
+- [x] Motor AudioRoute DSP puro (`src/offscreen/session-manager.ts`, `src/offscreen/index.ts`): volumen por pestaña, mute, múltiples sesiones simultáneas, `setSinkId` y silencio seguro ante desconexión de hardware.
+- [x] Gating Free / Trial 7d / Pro: volumen y mute disponibles en Gratis; `setSinkId` e intensidad >`10 dB` bloqueados al expirar la prueba.
+- [x] Popup UI unificado con 2 pestañas (`Micrófono (Meet)` | `Audio por Pestaña`) y drawer colapsable de Plan/Licencia.
+- [x] Verificación: `npm run package`, `npm run lint` (0 errores) y `npm test` (3/3 tests pasando).
+- [x] Auditoría `cws-policy-auditor`: **APROBADO** (sin código remoto, audio 100% local, AudioRoute sin IA).

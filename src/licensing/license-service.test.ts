@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MIN_ATTENUATION_DB } from '../shared/types';
 import {
   canAdjustIntensity,
+  canUseCustomSink,
   createInitialTrialState,
   expireTrialForTesting,
   getEffectiveAttenuationDb,
@@ -19,6 +20,7 @@ describe('license-service (7-day trial -> free cap -> pro)', () => {
     expect(trial.tier).toBe('trial');
     expect(getTrialDaysRemaining(trial, start)).toBe(7);
     expect(canAdjustIntensity(trial, start)).toBe(true);
+    expect(canUseCustomSink(trial, start)).toBe(true);
     expect(getEffectiveAttenuationDb(36, trial, start)).toBe(36);
   });
 
@@ -31,6 +33,7 @@ describe('license-service (7-day trial -> free cap -> pro)', () => {
     expect(expired.tier).toBe('free');
     expect(getTrialDaysRemaining(expired, after7Days)).toBe(0);
     expect(canAdjustIntensity(expired, after7Days)).toBe(false);
+    expect(canUseCustomSink(expired, after7Days)).toBe(false);
     expect(getEffectiveAttenuationDb(45, expired, after7Days)).toBe(MIN_ATTENUATION_DB);
   });
 

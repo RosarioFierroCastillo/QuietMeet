@@ -15,6 +15,7 @@ await build({
     rollupOptions: {
       input: {
         popup: resolve(rootDir, 'popup.html'),
+        offscreen: resolve(rootDir, 'offscreen.html'),
         background: resolve(rootDir, 'src/background/index.ts')
       },
       output: {

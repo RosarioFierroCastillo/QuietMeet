@@ -47,6 +47,10 @@ export function canAdjustIntensity(license: LicenseState, now: Date = new Date()
   return effective.tier === 'trial' || effective.tier === 'pro';
 }
 
+export function canUseCustomSink(license: LicenseState, now: Date = new Date()): boolean {
+  return canAdjustIntensity(license, now);
+}
+
 export function getEffectiveAttenuationDb(
   requestedDb: number,
   license: LicenseState,

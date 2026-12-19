@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "QuietMeet",
   "version": "0.1.0",
-  "description": "Local real-time DeepFilterNet 3 microphone noise reduction for Google Meet.",
+  "description": "Local microphone noise reduction for Google Meet and per-tab Chrome audio control.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab", "tabCapture", "offscreen"],
   "host_permissions": ["https://meet.google.com/*"],
   "background": {
     "service_worker": "background.js",
